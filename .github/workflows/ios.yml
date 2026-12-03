@@ -35,8 +35,8 @@ jobs:
             -project Elisha.xcodeproj \
             -scheme Elisha \
             -destination "id=${{ steps.sim.outputs.udid }}" \
-            CODE_SIGNING_ALLOWED=NO \
-            | tee build.log | grep -E "error:|warning:|Test Case|Executed|\*\* " || true
+            CODE_SIGNING_ALLOWED=NO -parallel-testing-enabled NO \
+            | tee build.log | grep -iE "error:|test case|executed|\*\* " || true
           grep -q "TEST SUCCEEDED" build.log
 
       - name: Upload build log

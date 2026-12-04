@@ -17,6 +17,13 @@
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green" />
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/home.png" width="180" alt="Home screen" />
+  <img src="docs/screenshots/map.png" width="180" alt="Adventure map" />
+  <img src="docs/screenshots/game-0-8_hint.png" width="180" alt="Word Builder with a pointing-hand hint" />
+  <img src="docs/screenshots/game-0-7.png" width="180" alt="Word Houses sorting game" />
+</p>
+
 ---
 
 ## What it is
@@ -104,7 +111,7 @@ ElishaTests/                     XCTest: word bank, generator, progress, game fl
 - **Pure logic is separated from UI.** `RoundFactory` takes an injectable `RandomNumberGenerator`, so the tests generate thousands of rounds across all 100 games with a seeded generator and check that every one is valid (answer is offered, choices are unique, no look-alike letters in early places, every word has a house, spelling tiles can actually spell the word), and the tests play every game type through to the end.
 - **Adaptive layout** via size classes: a 2×2 grid on iPhone, a single row of big tiles on iPad.
 - **Accessibility:** VoiceOver labels on every control, Reduce Motion respected (no confetti or bobbing), huge tap targets.
-- **CI:** GitHub Actions builds the app and runs the unit tests on an iOS Simulator on every push.
+- **CI:** GitHub Actions builds the app, runs the unit tests on an iOS Simulator, and screenshots every game on iPhone and iPad (published to the `ci-screenshots` branch) on every push. `scripts/screenshots.sh` does the same locally, using DEBUG-only `-route` launch arguments to open any screen directly.
 
 ## Build and run
 

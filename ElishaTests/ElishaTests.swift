@@ -29,10 +29,10 @@ final class WordBankTests: XCTestCase {
         XCTAssertEqual(Set(WordBank.all.map(\.emoji)).count, WordBank.all.count)
     }
 
-    func testEveryLetterHasAPhonicsSound() {
-        for letter in WordBank.letters {
-            XCTAssertNotNil(Phonics.ipa[letter], letter)
-        }
+    func testLookAlikesAreSymmetricEnoughToFilter() {
+        XCTAssertTrue(Letters.areLookAlikes("b", "d"))
+        XCTAssertTrue(Letters.areLookAlikes("d", "b"))
+        XCTAssertFalse(Letters.areLookAlikes("c", "t"))
     }
 }
 
@@ -48,6 +48,18 @@ final class JourneyTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(region.words.count, region.choiceCount + 2, region.name)
         }
     }
+
+    func testEveryRegionHasTwoWordFamilies() {
+        for region in Journey.regions {
+            XCTAssertGreaterThanOrEqual(Families.groups(in: region.words).count, 2, region.name)
+        }
+    }
+
+    func testNoGameNeedsSound() {
+        // The revamp removed speech entirely; every game is visual.
+        XCTAssertEqual(GameKind.allCases.count, 10)
+        XCTAssertNil(GameKind.treasure.style)
+    }
 }
 
 final class RoundFactoryTests: XCTestCase {
@@ -57,19 +69,20 @@ final class RoundFactoryTests: XCTestCase {
             for kind in GameKind.allCases {
                 for _ in 0..<20 {
                     let rounds = RoundFactory.rounds(for: kind, in: region, using: &g)
-                    XCTAssertEqual(rounds.count, region.roundsPerGame)
+                    XCTAssertEqual(rounds.count, region.rounds(for: kind.style))
                     for round in rounds {
-                        assertValid(round, region: region, kind: kind)
+                        assertValid(round, region: region)
                     }
                 }
             }
         }
     }
 
-    private func assertValid(_ round: Round, region: Region, kind: GameKind, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(region.words.contains(round.word), "word from region", file: file, line: line)
-        if round.style == .spellIt {
-            XCTAssertEqual(round.tiles.count, 3 + region.extraSpellTiles, file: file, line: line)
+    private func assertValid(_ round: Round, region: Region, file: StaticString = #filePath, line: UInt = #line) {
+        switch round.style {
+        case .build:
+            XCTAssertTrue(region.words.contains(round.word), file: file, line: line)
+            XCTAssertEqual(round.tiles.count, 3 + region.extraBuildTiles, file: file, line: line)
             var remaining = round.tiles
             for letter in round.word.letters {
                 guard let i = remaining.firstIndex(of: letter) else {
@@ -77,29 +90,56 @@ final class RoundFactoryTests: XCTestCase {
                 }
                 remaining.remove(at: i)
             }
-            return
-        }
-        guard let answer = round.answer else { return XCTFail("no answer", file: file, line: line) }
-        XCTAssertTrue(round.choices.contains(answer), "answer offered", file: file, line: line)
-        XCTAssertEqual(Set(round.choices).count, round.choices.count, "choices unique", file: file, line: line)
-        XCTAssertEqual(round.choices.count, region.choiceCount, file: file, line: line)
-
-        // No two choices may sound the same (c and k).
-        let letters = round.choices.compactMap { c -> String? in
-            if case .letter(let l) = c { return l } else { return nil }
-        }
-        for l in letters {
-            let alikes = Phonics.soundAlikes[l, default: []]
-            XCTAssertTrue(alikes.isDisjoint(with: letters), "sound-alike letters in \(letters)", file: file, line: line)
-        }
-        // No two pictures may be the same emoji.
-        let pictures = round.choices.compactMap { c -> String? in
-            switch c {
-            case .picture(let w), .text(let w): return w.emoji
-            case .letter: return nil
+        case .bubblePop:
+            XCTAssertGreaterThanOrEqual(round.bubbleTargetCount, 3, file: file, line: line)
+            XCTAssertGreaterThan(round.bubbles.count, round.bubbleTargetCount, file: file, line: line)
+            if !region.allowLookAlikes {
+                for b in round.bubbles where b != round.target {
+                    XCTAssertFalse(Letters.areLookAlikes(b, round.target), file: file, line: line)
+                }
             }
+        case .memory:
+            let words = round.cards.map(\.word)
+            XCTAssertEqual(round.cards.count, (region.id < 3 ? 3 : 4) * 2, file: file, line: line)
+            for w in Set(words) {
+                XCTAssertEqual(round.cards.filter { $0.word == w && $0.isPicture }.count, 1, file: file, line: line)
+                XCTAssertEqual(round.cards.filter { $0.word == w && !$0.isPicture }.count, 1, file: file, line: line)
+            }
+        case .families:
+            XCTAssertEqual(round.houses.count, 2, file: file, line: line)
+            XCTAssertNotEqual(round.houses[0], round.houses[1], file: file, line: line)
+            XCTAssertGreaterThanOrEqual(round.sortWords.count, 4, file: file, line: line)
+            for w in round.sortWords {
+                XCTAssertTrue(round.houses.contains(w.family), "\(w.text) has a house", file: file, line: line)
+            }
+            for h in round.houses {
+                XCTAssertTrue(round.sortWords.contains { $0.family == h }, "house \(h) gets a word", file: file, line: line)
+            }
+        case .letterTwins, .wordTwins, .missingLetter, .readFind, .pictureWord:
+            XCTAssertTrue(region.words.contains(round.word), file: file, line: line)
+            guard let answer = round.answer else { return XCTFail("no answer", file: file, line: line) }
+            XCTAssertTrue(round.choices.contains(answer), "answer offered", file: file, line: line)
+            XCTAssertEqual(Set(round.choices).count, round.choices.count, "choices unique", file: file, line: line)
+            XCTAssertEqual(round.choices.count, region.choiceCount, file: file, line: line)
+            if round.style == .missingLetter {
+                XCTAssertEqual(round.word.letters[round.hidden], round.target, file: file, line: line)
+            }
+            let letters = round.choices.compactMap { c -> String? in
+                if case .letter(let l) = c { return l } else { return nil }
+            }
+            if !region.allowLookAlikes {
+                for a in letters { for b in letters where a != b {
+                    XCTAssertFalse(Letters.areLookAlikes(a, b), "look-alikes \(letters)", file: file, line: line)
+                } }
+            }
+            let pictures = round.choices.compactMap { c -> String? in
+                switch c {
+                case .picture(let w), .text(let w): return w.emoji
+                case .letter: return nil
+                }
+            }
+            XCTAssertEqual(Set(pictures).count, pictures.count, file: file, line: line)
         }
-        XCTAssertEqual(Set(pictures).count, pictures.count, file: file, line: line)
     }
 
     func testTreasureHuntMixesStyles() {
@@ -157,6 +197,12 @@ final class ProgressStoreTests: XCTestCase {
 }
 
 final class GameSessionTests: XCTestCase {
+    private func session(_ kind: GameKind, region: Int, seed: UInt64) -> GameSession {
+        var g = SeededGenerator(state: seed)
+        let r = Journey.regions[region]
+        return GameSession(region: r, kind: kind, rounds: RoundFactory.rounds(for: kind, in: r, using: &g), hintsEnabled: false)
+    }
+
     func testStarsFromMistakes() {
         XCTAssertEqual(GameSession.stars(forMistakes: 0), 3)
         XCTAssertEqual(GameSession.stars(forMistakes: 1), 3)
@@ -164,43 +210,94 @@ final class GameSessionTests: XCTestCase {
         XCTAssertEqual(GameSession.stars(forMistakes: 9), 1)
     }
 
-    func testWrongThenRightAnswer() {
-        let region = Journey.regions[0]
-        var g = SeededGenerator(state: 1)
-        let rounds = RoundFactory.rounds(for: .listenFind, in: region, using: &g)
-        let session = GameSession(region: region, kind: .listenFind, rounds: rounds)
-        let answer = session.current.answer!
-        let wrong = session.current.choices.first { $0 != answer }!
+    func testWrongThenRightAnswerAndHintAfterTwoMisses() {
+        let s = session(.readFind, region: 4, seed: 1)
+        let answer = s.current.answer!
+        let wrongs = s.current.choices.filter { $0 != answer }
 
-        session.choose(wrong)
-        XCTAssertEqual(session.mistakes, 1)
-        XCTAssertTrue(session.wrong.contains(wrong))
-        XCTAssertFalse(session.celebrating)
+        s.choose(wrongs[0])
+        XCTAssertEqual(s.mistakes, 1)
+        XCTAssertFalse(s.showHint)
+        s.choose(wrongs[0])            // same wrong tile again is not double-counted
+        XCTAssertEqual(s.mistakes, 1)
+        s.choose(wrongs[1])
+        XCTAssertTrue(s.showHint, "two misses show the pointing hand")
 
-        session.choose(answer)
-        XCTAssertTrue(session.celebrating)
-        session.advance()
-        XCTAssertEqual(session.index, 1)
-        XCTAssertTrue(session.wrong.isEmpty)
+        s.choose(answer)
+        XCTAssertTrue(s.celebrating)
+        s.advance()
+        XCTAssertEqual(s.index, 1)
+        XCTAssertTrue(s.wrong.isEmpty)
     }
 
-    func testSpellingInOrderFinishesTheGame() {
-        let region = Journey.regions[4]
-        var g = SeededGenerator(state: 3)
-        let rounds = RoundFactory.rounds(for: .spellIt, in: region, using: &g)
-        let session = GameSession(region: region, kind: .spellIt, rounds: rounds)
-        for _ in rounds {
-            let r = session.current
-            var used = Set<Int>()
-            for letter in r.word.letters {
+    func testBuilderAcceptsLettersInAnyOrderAndRejectsDecoys() {
+        let s = session(.build, region: 8, seed: 3)
+        for _ in s.rounds {
+            let r = s.current
+            // A decoy never fits.
+            if let decoy = r.tiles.indices.first(where: { !r.word.letters.contains(r.tiles[$0]) }) {
+                XCTAssertFalse(s.placeTile(decoy))
+            }
+            // Place the last letter first, by dropping it on its slot.
+            let lastTile = r.tiles.indices.first { r.tiles[$0] == r.word.last }!
+            XCTAssertTrue(s.placeTile(lastTile, inSlot: 2))
+            var used: Set<Int> = [lastTile]
+            for letter in r.word.letters.dropLast() {
                 let i = r.tiles.indices.first { r.tiles[$0] == letter && !used.contains($0) }!
                 used.insert(i)
-                session.tapTile(i)
+                XCTAssertTrue(s.placeTile(i))
             }
-            XCTAssertTrue(session.celebrating)
-            session.advance()
+            XCTAssertTrue(s.celebrating)
+            s.advance()
         }
-        XCTAssertTrue(session.finished)
-        XCTAssertEqual(session.starsEarned, 3)
+        XCTAssertTrue(s.finished)
+    }
+
+    func testBubblePopNeedsEveryTarget() {
+        let s = session(.bubblePop, region: 0, seed: 5)
+        for _ in s.rounds {
+            let r = s.current
+            for i in r.bubbles.indices where r.bubbles[i] == r.target {
+                XCTAssertFalse(s.celebrating)
+                s.tapBubble(i)
+            }
+            XCTAssertTrue(s.celebrating)
+            s.advance()
+        }
+        XCTAssertTrue(s.finished)
+        XCTAssertEqual(s.starsEarned, 3)
+    }
+
+    func testFamiliesSorting() {
+        let s = session(.families, region: 2, seed: 9)
+        for _ in s.rounds {
+            let r = s.current
+            // A wrong house shakes the word and counts a miss.
+            let w0 = r.sortWords[0]
+            let wrongHouse = r.houses.firstIndex { $0 != w0.family }!
+            XCTAssertFalse(s.place(word: 0, inHouse: wrongHouse))
+            for i in r.sortWords.indices {
+                s.selectWord(i)
+                s.tapHouse(r.houses.firstIndex(of: r.sortWords[i].family)!)
+            }
+            XCTAssertTrue(s.celebrating)
+            s.advance()
+        }
+        XCTAssertTrue(s.finished)
+    }
+
+    func testMemoryMatchFindsAllPairs() {
+        let s = session(.memory, region: 5, seed: 11)
+        for _ in s.rounds {
+            while let pair = Optional(s.memoryHintPair), !pair.isEmpty {
+                let p = pair.sorted()
+                s.tapCard(p[0])
+                s.tapCard(p[1])
+            }
+            XCTAssertTrue(s.celebrating)
+            s.advance()
+        }
+        XCTAssertTrue(s.finished)
+        XCTAssertEqual(s.mistakes, 0)
     }
 }

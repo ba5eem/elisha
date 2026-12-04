@@ -36,6 +36,7 @@ struct ChunkyButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         let pressed = configuration.isPressed
         configuration.label
+            .lineLimit(1)
             .foregroundStyle(.white)
             .padding(.horizontal, 30)
             .padding(.vertical, 16)
@@ -147,15 +148,16 @@ struct TopBar<Trailing: View>: View {
             CircleIconButton(systemName: "chevron.left", label: "Back", action: onBack)
             Text(title)
                 .font(.kid(26))
-                .foregroundStyle(.white)
-                .shadow(color: .black.opacity(0.25), radius: 2, y: 2)
+                .foregroundStyle(Palette.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Spacer()
             trailing
         }
         .padding(.horizontal)
-        .padding(.top, 8)
+        .padding(.vertical, 10)
+        .background(.ultraThinMaterial.opacity(0.9), ignoresSafeAreaEdges: .top)
+        .background(Color.black.opacity(0.08), ignoresSafeAreaEdges: .top)
     }
 }
 

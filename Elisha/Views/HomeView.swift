@@ -28,7 +28,6 @@ struct HomeView: View {
                 Spacer()
 
                 Button {
-                    Speaker.shared.say("Let's go on an adventure!")
                     router.push(.map)
                 } label: {
                     Label("Play", systemImage: "play.fill")

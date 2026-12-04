@@ -104,19 +104,13 @@ struct GrownUpSettings: View {
                     Button("Reset all progress", role: .destructive) { confirmReset = true }
                 }
 
-                Section {
-                    Toggle("Slower speaking voice", isOn: $progress.saved.slowSpeech)
-                    Button("Test the voice") {
-                        Speaker.shared.blend(WordBank.shortA[0])
-                    }
-                } header: {
-                    Text("Voice")
-                } footer: {
-                    Text("For a more natural voice, download an Enhanced or Premium English (US) voice in Settings › Accessibility › Spoken Content › Voices. Elisha uses the best one installed.")
+                Section("Playing together") {
+                    Text("Elisha has no sound, so it's quiet anywhere. Sitting with your child and saying the letter sounds and words out loud together (\"c... a... t... cat!\") makes every game more powerful.")
+                        .font(.callout)
                 }
 
                 Section("How Elisha teaches") {
-                    Text("Children travel through 10 places, each with 10 short games. Games build from single letter sounds (first, middle and last sounds), to blending sounds into words, to reading and spelling three-letter CVC words like cat, pig and sun. Mistakes never end a game; children simply try again, and stars reward careful work.")
+                    Text("Children travel through 10 places, each with 10 short games. Games build from matching letter shapes, to matching whole words, to reading three-letter CVC words like cat, pig and sun, sorting rhyming word families, and building words with letter tiles. Mistakes never end a game; children simply try again. If a child is stuck, a pointing hand shows the answer. Stars reward careful work.")
                         .font(.callout)
                 }
 

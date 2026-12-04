@@ -16,7 +16,7 @@ struct TreasureBookView: View {
                     ForEach(Journey.regions) { region in
                         let found = progress.isRegionComplete(region.id)
                         Button {
-                            Speaker.shared.say(found ? region.treasureName : "Finish \(region.name) to find this treasure!")
+                            if found { Haptics.success() } else { Haptics.oops() }
                         } label: {
                             VStack(spacing: 8) {
                                 Text(found ? region.treasure : "❓")

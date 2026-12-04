@@ -103,21 +103,28 @@ enum WordBank {
     static let letters = vowels + consonants
 }
 
-/// How each letter is spoken as a phonics sound (not its name), in IPA.
-/// Continuous sounds are stretched ("mmm") and stop sounds get only a
-/// light schwa, the way early-reading teachers model them.
-enum Phonics {
-    static let ipa: [String: String] = [
-        "a": "æ", "b": "bə", "c": "kə", "d": "də", "e": "ɛ",
-        "f": "fː", "g": "ɡə", "h": "hə", "i": "ɪ", "j": "dʒə",
-        "k": "kə", "l": "lː", "m": "mː", "n": "nː", "o": "ɑ",
-        "p": "pə", "q": "kwə", "r": "ɹː", "s": "sː", "t": "tə",
-        "u": "ʌ", "v": "vː", "w": "wə", "x": "ks", "y": "jə", "z": "zː",
+/// Letters that young children easily mix up by shape. Kept apart in
+/// early places and used as a gentle challenge later on.
+enum Letters {
+    static let lookAlikes: [String: Set<String>] = [
+        "b": ["d", "p"], "d": ["b", "p"], "p": ["b", "d"],
+        "n": ["u", "m", "h"], "u": ["n"], "m": ["n", "w"], "w": ["m"],
+        "h": ["n"],
     ]
 
-    /// Letters that make the same sound, so they must never appear as
-    /// competing answers in a sound game.
-    static let soundAlikes: [String: Set<String>] = [
-        "c": ["k"], "k": ["c"],
-    ]
+    static func areLookAlikes(_ a: String, _ b: String) -> Bool {
+        lookAlikes[a, default: []].contains(b)
+    }
+}
+
+extension Word {
+    /// The word family, e.g. "at" for cat.
+    var family: String { String(text.suffix(2)) }
+}
+
+enum Families {
+    /// Word families in a list that have at least `minWords` members.
+    static func groups(in words: [Word], minWords: Int = 2) -> [String: [Word]] {
+        Dictionary(grouping: words, by: \.family).filter { $0.value.count >= minWords }
+    }
 }

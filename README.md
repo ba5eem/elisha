@@ -17,13 +17,20 @@
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green" />
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/home.png" width="180" alt="Home screen" />
+  <img src="docs/screenshots/map.png" width="180" alt="Adventure map" />
+  <img src="docs/screenshots/game-0-8_hint.png" width="180" alt="Word Builder with a pointing-hand hint" />
+  <img src="docs/screenshots/game-0-7.png" width="180" alt="Word Houses sorting game" />
+</p>
+
 ---
 
 ## What it is
 
 Children ride **Puff the hot-air balloon** across an adventure map of **10 places**, from Sunny Meadow to Star Castle. Each place holds **10 short games** (100 in all) that build, step by step, from hearing single sounds to reading and spelling three-letter **CVC words** like *cat*, *pig* and *sun*. Finishing a place earns a treasure for the Treasure Book and unlocks the next place on the map.
 
-I built it for my own kids, and I'm releasing it free on the App Store because every child deserves a reading app that respects them.
+It has no sound at all, so children learn by looking, matching, dragging and building. I built it for my own kids, and I'm releasing it free on the App Store because every child deserves a reading app that respects them.
 
 ## The journey
 
@@ -44,25 +51,28 @@ Difficulty also rises across the map: more answer choices, more questions per ga
 
 ## The ten games in every place
 
+Every game works with **pictures, letters and touch alone**. There is no sound at all, so it's quiet in the car, at a restaurant, or at bedtime.
+
 | Game | Skill | What the child does |
 |------|-------|---------------------|
-| 👂 Sound Hunt | letter-sound correspondence | Hears a sound ("mmm"), taps the letter |
-| 🚀 First Sound | initial phoneme | Sees 🐷 and `_ i g`, taps **p** |
-| 🎯 Last Sound | final phoneme | Sees 🐱 and `c a _`, taps **t** |
-| 🎈 Middle Sound | medial vowel | Sees 🚌 and `b _ s`, taps **u** |
-| 🔍 Listen & Find | word recognition | Hears "fox", taps 🦊 |
-| 🧩 Blend It | blending | Taps **c**, **u**, **p** to hear each sound, then *Blend!*, then picks ☕ |
-| 📖 Read & Match | decoding | Reads **hen**, taps 🐔 |
+| 👯 Letter Twins | letter recognition | Sees a big **m**, taps the matching **m** |
+| 🫧 Bubble Pop | letter recognition | Pops every bubble with the target letter |
+| 🔍 Word Twins | whole-word visual discrimination | Finds **cat** among **cat / cap / hat** |
+| 🃏 Memory Match | word–picture association | Flips cards to pair 🐷 with **pig** |
+| 🧩 Missing Letter | letter position | Sees 🦊 and `f o _`, taps **x** |
+| 📖 Read & Find | decoding | Reads **hen**, taps 🐔 |
 | 🖼️ Picture Words | reading | Sees 🛏️, picks **bed** from look-alike words |
-| 🧱 Build It | encoding / spelling | Spells **sun** with letter tiles |
-| 🎁 Treasure Hunt | review | A mix of all of the above |
+| 🏠 Word Houses | word families / rhyme | Drags **cat** into the **_at** house and **fan** into **_an** |
+| 🧱 Word Builder | encoding / spelling | Drags or taps letter tiles onto the word for ☀️ |
+| 🎁 Treasure Hunt | review | A mix of the reading and building games |
 
 ### Teaching principles
 
-- **Sounds, not letter names.** Letters are spoken as phonics sounds using IPA notation fed to Apple's speech engine (so **m** is "mmm", not "em"; **a** is "æ" as in *apple*).
-- **Errorless learning.** A wrong tap never ends a game. The tile wiggles and dims, the question is repeated, and the child tries again. Stars (1 to 3) reward care, but every child finishes.
-- **Audio everywhere.** Every picture, letter and word can be tapped to hear it, so pre-readers are never stuck.
-- **No sound-alike traps.** Answer choices never include two letters that make the same sound (like **c** and **k**).
+- **Scaffolded, then faded.** Early places show faint "ghost" letters to match by shape (in Missing Letter and Word Builder), color-code word endings in Word Houses, and label memory pictures. Later places remove those supports one by one.
+- **Errorless learning.** A wrong tap never ends a game. The tile wiggles and dims and the child tries again. Stars (1 to 3) reward care, but every child finishes.
+- **Never stuck.** After a few seconds without a tap, or two misses, a bouncing 👆 and a glow show the answer. A light-bulb button shows a hint anytime.
+- **Spelling made gentle.** The Word Builder has only 3 to 5 tiles, letters can go in any order, and a dragged tile snaps into its slot. Tapping a tile works too.
+- **No look-alike traps early on.** Letters children confuse (b/d/p, n/u, m/w) are never offered together until the later places, where telling them apart becomes the challenge.
 
 ## Privacy by design
 
@@ -70,7 +80,7 @@ Elisha qualifies for Apple's **"Data Not Collected"** privacy label:
 
 - No network code at all. The app works in airplane mode.
 - No analytics, ads, tracking, accounts, or third-party SDKs (zero dependencies).
-- All audio is generated on device with `AVSpeechSynthesizer`. All art is emoji, SF Symbols, and SwiftUI shapes, so there are no licensing issues.
+- No sound or recordings. All art is emoji, SF Symbols, and SwiftUI shapes, so there are no licensing issues.
 - Progress (stars per game) is a small JSON blob in `UserDefaults`, on the device only.
 - Settings sit behind a **parental gate** (a multiplication question), as the Kids category requires.
 - Ships with a `PrivacyInfo.xcprivacy` manifest declaring no tracking and no collected data.
@@ -86,22 +96,22 @@ Elisha/
 │   ├── Word.swift               Curated CVC word bank + phonics IPA table
 │   ├── Journey.swift            10 regions, 10 game kinds, difficulty curve
 │   ├── RoundFactory.swift       Pure, seedable question generator
-│   ├── GameSession.swift        Game state machine (ObservableObject)
+│   ├── GameSession.swift        Game state machine: answers, hints, drag & drop
+│   ├── Haptics.swift            Gentle haptic feedback (the app has no sound)
 │   └── ProgressStore.swift      On-device progress + unlock rules
-├── Audio/Speaker.swift          AVSpeechSynthesizer wrapper (words, sounds, blending)
 ├── Views/
 │   ├── HomeView, JourneyMapView, RegionView, TreasureBookView, GrownUpArea
-│   ├── Games/                   GameView + reusable tiles, spelling, celebration
+│   ├── Games/                   GameView, tiles, drag & drop, bubble pop, memory, word houses, builder
 │   └── Components/              Theme, Puff the balloon, winding trail, confetti
 └── PrivacyInfo.xcprivacy
 ElishaTests/                     XCTest: word bank, generator, progress, game flow
 ```
 
 - **SwiftUI only**, iOS 17+, universal (iPhone portrait, iPad any orientation).
-- **Pure logic is separated from UI.** `RoundFactory` takes an injectable `RandomNumberGenerator`, so the tests generate thousands of rounds across all 100 games with a seeded generator and check that every one is valid (answer is offered, choices are unique, no sound-alike letters, spelling tiles can actually spell the word).
+- **Pure logic is separated from UI.** `RoundFactory` takes an injectable `RandomNumberGenerator`, so the tests generate thousands of rounds across all 100 games with a seeded generator and check that every one is valid (answer is offered, choices are unique, no look-alike letters in early places, every word has a house, spelling tiles can actually spell the word), and the tests play every game type through to the end.
 - **Adaptive layout** via size classes: a 2×2 grid on iPhone, a single row of big tiles on iPad.
 - **Accessibility:** VoiceOver labels on every control, Reduce Motion respected (no confetti or bobbing), huge tap targets.
-- **CI:** GitHub Actions builds the app and runs the unit tests on an iOS Simulator on every push.
+- **CI:** GitHub Actions builds the app, runs the unit tests on an iOS Simulator, and screenshots every game on iPhone and iPad (published to the `ci-screenshots` branch) on every push. `scripts/screenshots.sh` does the same locally, using DEBUG-only `-route` launch arguments to open any screen directly.
 
 ## Build and run
 
@@ -112,7 +122,7 @@ Requirements: a Mac with **Xcode 16 or later** (the project uses Xcode's synchro
 3. To run on your own device: select the **Elisha** target → **Signing & Capabilities** → choose your **Team**. If the bundle ID `com.ba5eem.elisha` is taken, change it to something unique.
 4. Run the tests with **⌘U**.
 
-Tip: the default system voice is fine, but an **Enhanced** or **Premium** English (US) voice sounds much more natural. Download one on the device under *Settings › Accessibility › Spoken Content › Voices*; Elisha picks the best voice installed.
+Tip: there is no sound, so the best way to play is together. Say the letter sounds and words out loud with your child as they tap.
 
 To regenerate the app icon: `pip install pillow && python3 scripts/make_icon.py`.
 

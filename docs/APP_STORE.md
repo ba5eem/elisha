@@ -40,11 +40,12 @@ The project already sets `ITSAppUsesNonExemptEncryption = NO`, so you won't be a
 >
 > Ride Puff the hot-air balloon across 10 places, from Sunny Meadow to Star Castle. Each place has 10 short games that build real reading skills, one step at a time:
 >
-> • Sound Hunt: hear a sound, find its letter
-> • First, Middle and Last Sound: hear the sounds inside words
-> • Blend It: put sounds together, c-a-t, cat!
-> • Read & Match and Picture Words: read real words
-> • Build It: spell words with letter tiles
+> • Letter Twins and Bubble Pop: spot and match letters
+> • Word Twins and Memory Match: match words and pictures
+> • Missing Letter: finish the word under the picture
+> • Word Houses: sort rhyming words like cat and hat
+> • Read & Find and Picture Words: read real words
+> • Word Builder: drag letters to build words
 > • Treasure Hunt: show what you know and win a treasure
 >
 > Made by a parent, for parents:
@@ -52,10 +53,11 @@ The project already sets `ITSAppUsesNonExemptEncryption = NO`, so you won't be a
 > • Works offline, perfect for car rides and flights.
 > • Collects no data. No accounts, no tracking.
 > • Mistakes are okay: kids just try again, and every child finishes.
-> • Letters are spoken as phonics sounds ("mmm", not "em"), the way teachers teach.
+> • No sound needed: quiet enough for car rides, restaurants and bedtime.
+> • Stuck? A friendly pointing hand shows the way.
 > • Works on iPhone and iPad.
 
-**Keywords (100 chars):** `phonics,reading,kids,abc,cvc,letters,sounds,preschool,kindergarten,spelling,learn to read,words`
+**Keywords (100 chars):** `phonics,reading,kids,abc,cvc,letters,preschool,kindergarten,spelling,learn to read,words,rhyme`
 
 **Support URL:** `https://github.com/ba5eem/elisha` (or a simple page; it must be reachable)
 
@@ -90,7 +92,7 @@ Optional: overlay short captions ("100 phonics games", "No ads. Ever.", "Works o
 
 Paste something like this into **App Review Information → Notes**:
 
-> Elisha is a free phonics game for children 5 and under. It has no ads, no in-app purchases, no accounts, no network access, and no third-party SDKs. All speech is generated on device with AVSpeechSynthesizer. The only settings area ("For Grown-ups", gear icon on the home screen) is behind a parental gate: answer the multiplication question shown. Inside, "Unlock every place and game" lets you see all 10 regions quickly.
+> Elisha is a free phonics game for children 5 and under. It has no ads, no in-app purchases, no accounts, no network access, and no third-party SDKs. The app uses no sound, microphone or camera. The only settings area ("For Grown-ups", gear icon on the home screen) is behind a parental gate: answer the multiplication question shown. Inside, "Unlock every place and game" lets you see all 10 regions quickly.
 
 No demo account is needed.
 
@@ -106,4 +108,5 @@ Pick the build under **Build**, then **Add for Review** → **Submit**. First re
 - [x] Privacy manifest (`PrivacyInfo.xcprivacy`) with required-reason API declared (UserDefaults, CA92.1)
 - [x] Privacy policy URL
 - [x] Works offline
+- [x] No sound, microphone or camera
 - [x] Age-appropriate content only

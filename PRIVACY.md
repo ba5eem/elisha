@@ -1,6 +1,6 @@
 # Elisha Privacy Policy
 
-_Last updated: December 3, 2026_
+_Last updated: December 4, 2026_
 
 Elisha: Word Adventure is a reading game for young children. It is designed to collect nothing.
 
@@ -16,9 +16,9 @@ Elisha: Word Adventure is a reading game for young children. It is designed to c
 
 ## What stays on the device
 
-Elisha saves a small record of game progress (which games are finished and how many stars were earned) plus two settings (unlock all levels, slower voice). This is kept only on the device, in the app's own storage. It is never transmitted anywhere, and it is deleted when the app is deleted. A grown-up can also clear it at any time from **For Grown-ups › Reset all progress**.
+Elisha saves a small record of game progress (which games are finished and how many stars were earned) plus one setting (unlock all levels). This is kept only on the device, in the app's own storage. It is never transmitted anywhere, and it is deleted when the app is deleted. A grown-up can also clear it at any time from **For Grown-ups › Reset all progress**.
 
-Speech is produced on the device by Apple's built-in text-to-speech engine. The app never uses the microphone or camera.
+The app plays no sound and never uses the microphone or camera.
 
 ## Children's privacy
 

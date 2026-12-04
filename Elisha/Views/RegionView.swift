@@ -7,7 +7,6 @@ struct RegionView: View {
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var progress: ProgressStore
     @Environment(\.horizontalSizeClass) private var hSize
-    @State private var greeted = false
 
     private var region: Region { Journey.regions[regionIndex] }
     private var big: Bool { hSize == .regular }
@@ -48,11 +47,6 @@ struct RegionView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear {
-            guard !greeted else { return }
-            greeted = true
-            Speaker.shared.say("Welcome to \(region.name)! \(region.tagline)")
-        }
     }
 
     @ViewBuilder
@@ -71,7 +65,7 @@ struct RegionView: View {
             if unlocked {
                 router.push(.game(region: regionIndex, game: g))
             } else {
-                Speaker.shared.say("Finish the stop before this one first!")
+                Haptics.oops()
             }
         }
     }

@@ -36,6 +36,7 @@ struct GameView: View {
     @EnvironmentObject private var progress: ProgressStore
     @Environment(\.horizontalSizeClass) private var hSize
     @State private var recorded = false
+    @State private var started = false
 
     init(regionIndex: Int, gameIndex: Int, onExit: @escaping () -> Void, onNext: @escaping () -> Void) {
         self.regionIndex = regionIndex
@@ -54,13 +55,15 @@ struct GameView: View {
             LinearGradient(colors: [region.top, region.bottom.opacity(0.85)], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
 
-            VStack(spacing: big ? 22 : 12) {
+            VStack(spacing: big ? 18 : 10) {
                 header
                 Spacer(minLength: 0)
-                RoundStage(round: session.current, session: session, big: big)
-                    .id(session.index)
-                    .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
-                                            removal: .move(edge: .leading).combined(with: .opacity)))
+                if !session.finished {
+                    RoundStage(round: session.current, session: session, big: big)
+                        .id(session.index)
+                        .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                                removal: .move(edge: .leading).combined(with: .opacity)))
+                }
                 Spacer(minLength: 0)
             }
             .padding()
@@ -83,8 +86,16 @@ struct GameView: View {
         .animation(.spring(response: 0.4, dampingFraction: 0.7), value: session.celebrating)
         .animation(.easeInOut, value: session.finished)
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { session.startIfNeeded() }
-        .onDisappear { Speaker.shared.stop() }
+        .onAppear {
+            guard !started else { return }
+            started = true
+            session.start()
+            #if DEBUG
+            if DebugLaunch.showHint {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { session.requestHint() }
+            }
+            #endif
+        }
         .onChange(of: session.finished) { _, done in
             guard done, !recorded else { return }
             recorded = true
@@ -93,14 +104,14 @@ struct GameView: View {
     }
 
     private var header: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 6) {
             HStack {
                 CircleIconButton(systemName: "xmark", label: "Back to \(region.name)", action: onExit)
                 Spacer()
-                RoundDots(total: session.rounds.count, done: session.index + (session.celebrating ? 1 : 0))
+                RoundDots(total: session.rounds.count, done: session.index + (session.celebrating || session.finished ? 1 : 0))
                 Spacer()
-                CircleIconButton(systemName: "speaker.wave.2.fill", label: "Hear it again", color: Palette.skyDeep) {
-                    session.replay()
+                CircleIconButton(systemName: "lightbulb.fill", label: "Show me a hint", color: Palette.orange) {
+                    session.requestHint()
                 }
             }
             HStack(spacing: 8) {
@@ -110,6 +121,12 @@ struct GameView: View {
             .font(.kid(big ? 30 : 22))
             .foregroundStyle(.white)
             .shadow(color: .black.opacity(0.25), radius: 2, y: 2)
+            Text(session.current.style.instruction)
+                .font(.kid(big ? 18 : 14, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.9))
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
         }
     }
 }
@@ -134,42 +151,50 @@ struct RoundDots: View {
     }
 }
 
-/// The question area for one round.
+/// The play area for one round.
 struct RoundStage: View {
     let round: Round
     @ObservedObject var session: GameSession
     let big: Bool
 
     var body: some View {
-        VStack(spacing: big ? 40 : 24) {
-            prompt
-            if round.style == .spellIt {
-                SpellArea(round: round, session: session, big: big)
-            } else {
-                ChoiceGrid(round: round, session: session, big: big)
+        Group {
+            switch round.style {
+            case .letterTwins:
+                VStack(spacing: big ? 40 : 26) {
+                    LetterCard(letter: round.target, size: big ? 190 : 140)
+                    ChoiceGrid(round: round, session: session, big: big)
+                }
+            case .wordTwins:
+                VStack(spacing: big ? 40 : 26) {
+                    WordCard(word: round.word, big: big)
+                    ChoiceGrid(round: round, session: session, big: big)
+                }
+            case .readFind:
+                VStack(spacing: big ? 40 : 26) {
+                    WordCard(word: round.word, big: big)
+                    ChoiceGrid(round: round, session: session, big: big)
+                }
+            case .pictureWord:
+                VStack(spacing: big ? 40 : 26) {
+                    PictureCard(word: round.word, size: big ? 210 : 150)
+                    ChoiceGrid(round: round, session: session, big: big)
+                }
+            case .missingLetter:
+                VStack(spacing: big ? 34 : 22) {
+                    MissingLetterPrompt(round: round, session: session, big: big)
+                    ChoiceGrid(round: round, session: session, big: big)
+                }
+            case .bubblePop:
+                BubblePopGame(round: round, session: session, big: big)
+            case .memory:
+                MemoryGame(round: round, session: session, big: big)
+            case .families:
+                FamiliesGame(round: round, session: session, big: big)
+            case .build:
+                BuilderGame(round: round, session: session, big: big)
             }
         }
         .frame(maxWidth: .infinity)
-    }
-
-    @ViewBuilder
-    private var prompt: some View {
-        let pictureSize: CGFloat = big ? 210 : 140
-        switch round.style {
-        case .soundHunt, .listenFind:
-            ListenButton(size: big ? 190 : 140) { session.replay() }
-        case .firstSound:
-            PictureWithFrame(word: round.word, hidden: 0, revealed: session.celebrating, size: pictureSize, big: big) { session.sayCurrentWord() }
-        case .lastSound:
-            PictureWithFrame(word: round.word, hidden: 2, revealed: session.celebrating, size: pictureSize, big: big) { session.sayCurrentWord() }
-        case .middleSound:
-            PictureWithFrame(word: round.word, hidden: 1, revealed: session.celebrating, size: pictureSize, big: big) { session.sayCurrentWord() }
-        case .blendIt:
-            SoundButtons(word: round.word, session: session, showBlend: true, size: big ? 120 : 84)
-        case .readMatch:
-            SoundButtons(word: round.word, session: session, showBlend: false, size: big ? 120 : 84)
-        case .pictureWord, .spellIt:
-            PictureCard(word: round.word, size: pictureSize) { session.sayCurrentWord() }
-        }
     }
 }

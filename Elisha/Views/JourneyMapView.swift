@@ -65,10 +65,9 @@ struct JourneyMapView: View {
                        complete: progress.isRegionComplete(i),
                        size: big ? 140 : 116) {
                 if unlocked {
-                    Speaker.shared.say(region.name)
                     router.push(.region(i))
                 } else {
-                    Speaker.shared.say("Finish the place before this one to fly here!")
+                    Haptics.oops()
                 }
             }
             if isCurrent {

@@ -5,15 +5,11 @@ struct SavedProgress: Codable, Equatable {
     /// "region-game" -> best stars (1...3). Missing means not played yet.
     var stars: [String: Int] = [:]
     var unlockAll = false
-    var slowSpeech = false
 }
 
 final class ProgressStore: ObservableObject {
     @Published var saved: SavedProgress {
-        didSet {
-            persist()
-            Speaker.shared.slow = saved.slowSpeech
-        }
+        didSet { persist() }
     }
 
     private let defaults: UserDefaults
@@ -27,7 +23,6 @@ final class ProgressStore: ObservableObject {
         } else {
             saved = SavedProgress()
         }
-        Speaker.shared.slow = saved.slowSpeech
     }
 
     private func persist() {
@@ -85,6 +80,6 @@ final class ProgressStore: ObservableObject {
     }
 
     func reset() {
-        saved = SavedProgress(slowSpeech: saved.slowSpeech)
+        saved = SavedProgress(unlockAll: saved.unlockAll)
     }
 }

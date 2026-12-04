@@ -7,7 +7,7 @@ on:
 jobs:
   test:
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -38,6 +38,15 @@ jobs:
             CODE_SIGNING_ALLOWED=NO -parallel-testing-enabled NO \
             | tee build.log | grep -iE "error:|test case|executed|\*\* " || true
           grep -q "TEST SUCCEEDED" build.log
+
+      - name: Screenshot key screens (iPhone and iPad)
+        run: scripts/screenshots.sh screenshots
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots
 
       - name: Upload build log
         if: failure()

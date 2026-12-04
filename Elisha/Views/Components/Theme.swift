@@ -36,6 +36,7 @@ struct ChunkyButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         let pressed = configuration.isPressed
         configuration.label
+            .lineLimit(1)
             .foregroundStyle(.white)
             .padding(.horizontal, 30)
             .padding(.vertical, 16)

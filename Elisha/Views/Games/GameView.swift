@@ -114,19 +114,23 @@ struct GameView: View {
                     session.requestHint()
                 }
             }
-            HStack(spacing: 8) {
-                Text(session.kind == .treasure ? region.treasure : session.kind.icon)
-                Text(session.kind.title)
+            VStack(spacing: 2) {
+                HStack(spacing: 8) {
+                    Text(session.kind == .treasure ? region.treasure : session.kind.icon)
+                    Text(session.kind.title)
+                }
+                .font(.kid(big ? 30 : 22))
+                .foregroundStyle(Palette.ink)
+                Text(session.current.style.instruction)
+                    .font(.kid(big ? 18 : 14, weight: .semibold))
+                    .foregroundStyle(Palette.ink.opacity(0.65))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
             }
-            .font(.kid(big ? 30 : 22))
-            .foregroundStyle(.white)
-            .shadow(color: .black.opacity(0.25), radius: 2, y: 2)
-            Text(session.current.style.instruction)
-                .font(.kid(big ? 18 : 14, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.9))
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 8)
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.85)))
         }
     }
 }
@@ -162,7 +166,7 @@ struct RoundStage: View {
             switch round.style {
             case .letterTwins:
                 VStack(spacing: big ? 40 : 26) {
-                    LetterCard(letter: round.target, size: big ? 190 : 140)
+                    LetterCard(letter: round.target, size: big ? 250 : 140)
                     ChoiceGrid(round: round, session: session, big: big)
                 }
             case .wordTwins:
@@ -177,7 +181,7 @@ struct RoundStage: View {
                 }
             case .pictureWord:
                 VStack(spacing: big ? 40 : 26) {
-                    PictureCard(word: round.word, size: big ? 210 : 150)
+                    PictureCard(word: round.word, size: big ? 270 : 150)
                     ChoiceGrid(round: round, session: session, big: big)
                 }
             case .missingLetter:

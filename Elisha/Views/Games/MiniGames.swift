@@ -11,13 +11,13 @@ struct BubblePopGame: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let size: CGFloat = big ? 130 : 94
+        let size: CGFloat = big ? 170 : 94
         VStack(spacing: big ? 30 : 20) {
             HStack(spacing: 12) {
                 Text("Pop")
                     .font(.kid(big ? 34 : 26))
                     .foregroundStyle(.white)
-                LetterCard(letter: round.target, size: big ? 110 : 80)
+                LetterCard(letter: round.target, size: big ? 140 : 80)
                 Text("\(session.popped.count)/\(round.bubbleTargetCount)")
                     .font(.kid(big ? 30 : 22))
                     .foregroundStyle(.white)
@@ -74,7 +74,7 @@ struct MemoryGame: View {
     var body: some View {
         let count = round.cards.count
         let columns = count <= 6 ? 3 : 4
-        let width: CGFloat = big ? 150 : (columns == 3 ? 100 : 78)
+        let width: CGFloat = big ? 180 : (columns == 3 ? 100 : 78)
         let hintPair = session.showHint ? session.memoryHintPair : []
         LazyVGrid(columns: Array(repeating: GridItem(.fixed(width), spacing: 12), count: columns), spacing: 18) {
             ForEach(round.cards.indices, id: \.self) { i in
@@ -148,7 +148,7 @@ struct FamiliesGame: View {
     private let houseColors = [Palette.coral, Palette.teal]
 
     var body: some View {
-        let tile: CGFloat = big ? 140 : 100
+        let tile: CGFloat = big ? 170 : 100
         let hint = session.showHint ? session.familyHint : nil
         VStack(spacing: big ? 34 : 24) {
             HStack(spacing: big ? 40 : 18) {
@@ -233,7 +233,7 @@ struct HouseView: View {
     let big: Bool
 
     var body: some View {
-        let w: CGFloat = big ? 220 : 150
+        let w: CGFloat = big ? 300 : 150
         VStack(spacing: 0) {
             Roof()
                 .fill(color.opacity(0.95))
@@ -303,12 +303,12 @@ struct BuilderGame: View {
     @State private var zones: [Int: CGRect] = [:]
 
     var body: some View {
-        let slot: CGFloat = big ? 110 : 84
-        let tile: CGFloat = big ? 100 : (round.tiles.count > 4 ? 64 : 76)
+        let slot: CGFloat = big ? 140 : 84
+        let tile: CGFloat = big ? 130 : (round.tiles.count > 4 ? 64 : 76)
         let ghosts = session.showHint ? Set([0, 1, 2]) : session.region.ghostSlots
         let hintTile = session.showHint ? session.buildHintTile : nil
         VStack(spacing: big ? 34 : 24) {
-            PictureCard(word: round.word, size: big ? 190 : 130)
+            PictureCard(word: round.word, size: big ? 250 : 130)
 
             HStack(spacing: 12) {
                 ForEach(0..<3, id: \.self) { i in

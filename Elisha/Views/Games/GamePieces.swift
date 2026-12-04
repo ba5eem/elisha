@@ -96,7 +96,7 @@ struct WordCard: View {
             HStack(spacing: big ? 10 : 6) {
                 ForEach(0..<3, id: \.self) { i in
                     Text(word.letters[i])
-                        .font(.kid(big ? 96 : 70))
+                        .font(.kid(big ? 130 : 70))
                         .foregroundStyle(Palette.ink)
                 }
             }
@@ -133,14 +133,14 @@ struct MissingLetterPrompt: View {
         // Early places show a faint "ghost" of the missing letter to match by shape.
         let ghost = session.region.id < 3 || session.showHint
         VStack(spacing: big ? 18 : 12) {
-            PictureCard(word: word, size: big ? 190 : 130)
+            PictureCard(word: word, size: big ? 250 : 130)
             HStack(spacing: 10) {
                 ForEach(0..<3, id: \.self) { i in
                     let isBlank = i == round.hidden && !revealed
                     Text(word.letters[i])
-                        .font(.kid(big ? 60 : 44))
+                        .font(.kid(big ? 80 : 44))
                         .foregroundStyle(isBlank ? Palette.ink.opacity(ghost ? 0.18 : 0) : (i == round.hidden ? Palette.grass : Palette.ink))
-                        .frame(width: big ? 80 : 60, height: big ? 92 : 70)
+                        .frame(width: big ? 106 : 60, height: big ? 120 : 70)
                         .background(
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
                                 .fill(.white.opacity(isBlank ? 0.45 : 0.95))
@@ -169,7 +169,7 @@ struct ChoiceGrid: View {
     var body: some View {
         let count = round.choices.count
         let columns = big ? count : (count == 4 ? 2 : count)
-        let size: CGFloat = big ? 150 : (columns == 2 ? 120 : 102)
+        let size: CGFloat = big ? 190 : (columns == 2 ? 124 : 104)
         LazyVGrid(columns: Array(repeating: GridItem(.fixed(size), spacing: big ? 24 : 18), count: max(columns, 1)),
                   spacing: big ? 26 : 22) {
             ForEach(Array(round.choices.enumerated()), id: \.offset) { idx, choice in
